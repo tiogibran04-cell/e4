@@ -1,0 +1,176 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Tio Gibran | Premium Padangnese</title>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;700;900&family=Lora:ital,wght@0,400;0,600;1,400&display=swap" rel="stylesheet">
+<style>
+* { margin: 0; padding: 0; box-sizing: border-box; }
+body { font-family: 'Lora', serif; background-color: #1a0f0a; color: #f4ebd8; min-height: 100vh; display: flex; align-items: center; justify-content: center; background-image: radial-gradient(circle at top, #36170c 0%, #1a0f0a 80%); }
+.restaurant-app { width: 95%; max-width: 900px; background: rgba(20, 10, 5, 0.8); backdrop-filter: blur(10px); border: 1px solid #5c3a21; border-radius: 20px; overflow: hidden; box-shadow: 0 30px 60px rgba(0,0,0,0.8); display: flex; flex-direction: column; }
+.app-header { background: linear-gradient(to bottom, #8b0000, #4a0000); padding: 30px 40px; display: flex; justify-content: space-between; align-items: center; border-bottom: 2px solid #d4af37; }
+.brand h1 { font-family: 'Playfair Display', serif; font-size: 2.2rem; color: #d4af37; letter-spacing: 2px; }
+.brand p { font-size: 0.9rem; letter-spacing: 4px; text-transform: uppercase; color: #e8c37d; margin-top: 5px; }
+.wallet-info { text-align: right; }
+.wallet-label { font-size: 0.85rem; color: #e8c37d; text-transform: uppercase; letter-spacing: 1px; }
+.wallet-balance { font-family: 'Playfair Display', serif; font-size: 1.8rem; font-weight: 700; color: #fff; margin-top: 5px; }
+.menu-container { padding: 40px; display: grid; grid-template-columns: repeat(auto-fit, minmax(250px, 1fr)); gap: 30px; }
+.menu-card { background: rgba(40, 20, 10, 0.6); border: 1px solid #5c3a21; border-radius: 15px; padding: 25px; transition: transform 0.3s, border-color 0.3s; display: flex; flex-direction: column; justify-content: space-between; }
+.menu-card:hover { transform: translateY(-5px); border-color: #d4af37; box-shadow: 0 10px 30px rgba(212, 175, 55, 0.1); }
+.menu-title { font-family: 'Playfair Display', serif; font-size: 1.4rem; color: #d4af37; margin-bottom: 15px; border-bottom: 1px dashed #5c3a21; padding-bottom: 10px; }
+.menu-desc { font-size: 0.95rem; color: #d1bfae; line-height: 1.6; margin-bottom: 20px; flex: 1; }
+.menu-price { font-family: 'Playfair Display', serif; font-size: 1.5rem; font-weight: 700; color: #fff; margin-bottom: 20px; }
+.btn-order { background: transparent; color: #d4af37; border: 1px solid #d4af37; padding: 12px; width: 100%; border-radius: 8px; font-family: 'Playfair Display', serif; font-size: 1.1rem; font-weight: 700; cursor: pointer; transition: all 0.3s ease; text-transform: uppercase; letter-spacing: 1px; }
+.btn-order:hover { background: #d4af37; color: #1a0f0a; }
+.btn-order:disabled { border-color: #5c3a21; color: #5c3a21; cursor: not-allowed; background: transparent; }
+.modal { position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.85); backdrop-filter: blur(5px); display: flex; align-items: center; justify-content: center; opacity: 0; pointer-events: none; transition: opacity 0.3s ease; z-index: 100; }
+.modal.show { opacity: 1; pointer-events: auto; }
+.modal-content { background: #1a0f0a; width: 90%; max-width: 450px; border: 2px solid #d4af37; border-radius: 15px; padding: 40px; text-align: center; transform: translateY(20px); transition: transform 0.3s; position: relative; }
+.modal.show .modal-content { transform: translateY(0); }
+.modal-icon { font-size: 3.5rem; margin-bottom: 20px; }
+.modal-title { font-family: 'Playfair Display', serif; font-size: 1.6rem; margin-bottom: 15px; color: #d4af37; }
+.modal-desc { color: #d1bfae; font-size: 1.1rem; line-height: 1.5; margin-bottom: 25px; }
+.receipt-box { background: rgba(255,255,255,0.05); padding: 20px; border-radius: 10px; text-align: left; margin-bottom: 25px; display: none; border: 1px solid #5c3a21; }
+.receipt-title { color: #e8c37d; font-size: 0.9rem; text-transform: uppercase; letter-spacing: 2px; margin-bottom: 15px; border-bottom: 1px solid #5c3a21; padding-bottom: 8px; }
+.item-list { list-style: none; color: #fff; font-family: monospace; font-size: 1.1rem; }
+.item-list li { margin-bottom: 8px; padding-left: 15px; position: relative; }
+.item-list li::before { content: '>'; position: absolute; left: 0; color: #d4af37; }
+.btn-close { background: #d4af37; color: #1a0f0a; border: none; padding: 12px 30px; border-radius: 8px; font-family: 'Playfair Display', serif; font-size: 1.1rem; font-weight: 700; cursor: pointer; text-transform: uppercase; }
+</style>
+</head>
+<body>
+
+<div class="restaurant-app">
+    <div class="app-header">
+        <div class="brand">
+            <h1>Tio Gibran</h1>
+            <p>Salero Minang Premium</p>
+        </div>
+        <div class="wallet-info">
+            <div class="wallet-label">Saldo Pelanggan</div>
+            <div class="wallet-balance" id="balanceDisplay">Rp 120.000</div>
+        </div>
+    </div>
+
+    <div class="menu-container">
+        <div class="menu-card">
+            <h2 class="menu-title">Paket A: Nasi Rendang</h2>
+            <div class="menu-desc">Nasi putih hangat, Rendang sapi premium, Sayur nangka muda, Sambal ijo, Kuah gulai kental.</div>
+            <div class="menu-price">Rp 45.000</div>
+            <button class="btn-order" onclick="processOrder(45000, this)">Pesan Paket A</button>
+        </div>
+
+        <div class="menu-card">
+            <h2 class="menu-title">Paket B: Ayam Pop</h2>
+            <div class="menu-desc">Nasi putih, Ayam pop khas Bukittinggi, Daun singkong rebus, Sambal tomat merah, Kuah kaldu.</div>
+            <div class="menu-price">Rp 55.000</div>
+            <button class="btn-order" onclick="processOrder(55000, this)">Pesan Paket B</button>
+        </div>
+
+        <div class="menu-card">
+            <h2 class="menu-title">Paket C: Kepala Kakap</h2>
+            <div class="menu-desc">Nasi putih, Gulai kepala kakap merah raksasa, Perkedel kentang, Sambal ijo, Es teh talua.</div>
+            <div class="menu-price">Rp 250.000</div>
+            <button class="btn-order" onclick="processOrder(250000, this)">Pesan Paket C</button>
+        </div>
+    </div>
+</div>
+
+<div class="modal" id="statusModal">
+    <div class="modal-content">
+        <div class="modal-icon" id="modalIcon"></div>
+        <h2 class="modal-title" id="modalTitle"></h2>
+        <div class="modal-desc" id="modalDesc"></div>
+        
+        <div class="receipt-box" id="receiptBox">
+            <div class="receipt-title">Order Data (Document Fragment)</div>
+            <ul class="item-list" id="targetList"></ul>
+        </div>
+
+        <button class="btn-close" id="btnClose">Tutup</button>
+    </div>
+</div>
+
+<script>
+let balance = 120000;
+const balanceDisplay = document.getElementById('balanceDisplay');
+const statusModal = document.getElementById('statusModal');
+const modalIcon = document.getElementById('modalIcon');
+const modalTitle = document.getElementById('modalTitle');
+const modalDesc = document.getElementById('modalDesc');
+const receiptBox = document.getElementById('receiptBox');
+const targetList = document.getElementById('targetList');
+const btnClose = document.getElementById('btnClose');
+
+function formatRupiah(amount) {
+    return 'Rp ' + amount.toLocaleString('id-ID');
+}
+
+async function simulatePaymentAPI(price) {
+    return new Promise((resolve, reject) => {
+        setTimeout(() => {
+            if (balance >= price) {
+                resolve({ status: 200, message: "Payment Successful" });
+            } else {
+                reject({ status: 404, message: "Error 404: Payment Gateway Not Found (Insufficient Balance)" });
+            }
+        }, 1200);
+    });
+}
+
+function renderDocumentFragment() {
+    targetList.innerHTML = '';
+    
+    const fragment = document.createDocumentFragment();
+    const dataItems = ["list 1", "list 2", "list 3", "list 4"];
+    
+    dataItems.forEach(text => {
+        const li = document.createElement('li');
+        li.textContent = text;
+        fragment.appendChild(li);
+    });
+    
+    targetList.appendChild(fragment);
+}
+
+async function processOrder(price, btnElement) {
+    const originalText = btnElement.textContent;
+    btnElement.disabled = true;
+    btnElement.textContent = 'Memproses...';
+
+    try {
+        await simulatePaymentAPI(price);
+        
+        balance -= price;
+        balanceDisplay.textContent = formatRupiah(balance);
+        
+        modalIcon.textContent = '🍽️';
+        modalTitle.textContent = 'Pesanan Berhasil';
+        modalTitle.style.color = '#10b981';
+        modalDesc.textContent = 'Pembayaran sukses. Dapur sedang menyiapkan pesanan Anda berdasarkan list berikut:';
+        
+        receiptBox.style.display = 'block';
+        renderDocumentFragment();
+
+    } catch (error) {
+        modalIcon.textContent = '⚠️';
+        modalTitle.textContent = 'Transaksi Gagal';
+        modalTitle.style.color = '#ef4444';
+        modalDesc.textContent = error.message;
+        receiptBox.style.display = 'none';
+        
+    } finally {
+        statusModal.classList.add('show');
+        btnElement.disabled = false;
+        btnElement.textContent = originalText;
+    }
+}
+
+btnClose.addEventListener('click', () => {
+    statusModal.classList.remove('show');
+});
+</script>
+
+</body>
+</html>
